@@ -122,6 +122,44 @@ header h1 {
   text-wrap: balance;
 }
 header p { margin-block-start: .5rem; color: #c0ccdf; font-size: .92rem; font-weight: 400; }
+.header-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin: 1.15rem auto 0;
+}
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.85rem;
+  padding: .68rem 1.05rem;
+  border: 1px solid #648296;
+  border-radius: 999px;
+  background: #17283ad9;
+  color: #e8f8ff;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: 0 4px 14px #0003;
+  transition: transform .18s ease, border-color .18s ease, filter .18s ease;
+}
+.header-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+  filter: brightness(1.08);
+}
+.header-link--primary {
+  border-color: #d3fffa;
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+#audio-samples, #buyer-proof, #order-information { scroll-margin-top: 1rem; }
 .container {
   max-inline-size: 70rem;
   margin-inline: auto;
@@ -393,6 +431,8 @@ h3 {
   .shipping-benefit, .shipping-benefit::before, .shipping-benefit svg { animation: none; }
 }
 @media (max-width: 24rem) {
+  .header-actions { grid-template-columns: minmax(0, 1fr); }
+  .header-link--primary { grid-column: auto; }
   .shipping-benefit { flex-direction: column; gap: .35rem; text-align: center; padding: .55rem .35rem; }
   .shipping-benefit svg { flex-basis: auto; }
 }
@@ -1067,6 +1107,9 @@ footer { text-align: center; padding: 1.4rem 1rem 2.2rem; color: var(--muted); f
   outline-offset: 2px;
 }
 @media (max-width: 47.999rem) {
+  .header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 27rem; }
+  .header-link { padding-inline: .65rem; font-size: .78rem; }
+  .header-link--primary { grid-column: 1 / -1; }
   .audio-library-layout { grid-template-columns: minmax(0, 1fr); }
   .audio-now-playing {
     border-inline-end: 0;
@@ -1107,6 +1150,11 @@ html:not([data-checkout-mode="live"]) [data-live-only] { display: none !importan
 <div class="brand-name">All About Sounds PH</div>
 <h1>500GB External HDD</h1>
 <p>60,000+ Songs | Plug & Play</p>
+<nav class="header-actions" aria-label="Quick links">
+  <a class="header-link" href="#audio-samples">Listen to Samples</a>
+  <a class="header-link" href="#buyer-proof">Customer Reviews</a>
+  <a class="header-link header-link--primary" href="#order-information">Order Now</a>
+</nav>
 </header>
 
 <div class="container">
@@ -1424,8 +1472,8 @@ html:not([data-checkout-mode="live"]) [data-live-only] { display: none !importan
   </div>
 </section>
 
-<div class="card reviews-card">
-<h3 style="text-align:center;margin-bottom:10px;">⭐ Customer Review 💯</h3>
+<div class="card reviews-card" id="buyer-proof" aria-labelledby="buyer-proof-title">
+<h3 id="buyer-proof-title" style="text-align:center;margin-bottom:10px;">⭐ Customer Review 💯</h3>
 <div class="review-slider">
 <div class="review-wrapper" id="reviewWrapper">
 <div class="review-slide"><img src="review1.png" loading="lazy" decoding="async" alt="Customer review screenshot 1 of 11"></div>
