@@ -732,45 +732,262 @@ footer { text-align: center; padding: 1.4rem 1rem 2.2rem; color: var(--muted); f
 }
 
 
-/* Audio sample library — native playback controls */
+/* Audio sample library — split preview player and scrollable playlist */
 .audio-samples {
-  background: radial-gradient(ellipse at 100% 0%, #30244c 0%, transparent 50%), linear-gradient(145deg, #171f30, var(--surface) 70%);
-  border-color: #414e6c;
-  display: grid;
-  gap: 1rem;
+  grid-column: 1 / -1;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-color: #40516a;
+  background: linear-gradient(145deg, #172536 0%, #101a29 58%, #111b2a 100%);
+  box-shadow: 0 14px 36px #0005, inset 0 1px #ffffff0b;
 }
-.audio-samples-heading { display: grid; gap: .45rem; }
-.audio-eyebrow { color: var(--primary); font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; display: flex; align-items: center; gap: .6rem; }
-.audio-eyebrow::before { content: ""; inline-size: 1.7rem; block-size: 1.1rem; background: linear-gradient(var(--primary),var(--primary)) 0 50% / 3px 40%, linear-gradient(#a6dfef,#a6dfef) 6px 50% / 3px 75%, linear-gradient(var(--violet),var(--violet)) 12px 50% / 3px 100%, linear-gradient(var(--primary),var(--primary)) 18px 50% / 3px 60%, linear-gradient(var(--violet),var(--violet)) 24px 50% / 3px 35%; background-repeat: no-repeat; border-radius: 3px; flex: none; }
-.audio-samples h2 { font-size: clamp(1.65rem, 3.2vw, 2.35rem); }
-.audio-intro { color: var(--muted); font-size: .95rem; line-height: 1.65; max-inline-size: 47rem; }
-.audio-group { min-inline-size: 0; border: 1px solid #414e6c; border-radius: 1rem; background: #0d1420; padding: .2rem .75rem; }
-.audio-group summary { padding: .8rem .2rem; cursor: pointer; color: var(--ink); font-weight: 700; font-size: .95rem; min-block-size: 3rem; }
-.audio-group summary::marker { color: var(--primary); }
-.audio-group summary:hover { color: var(--primary); }
-.audio-group summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: .3rem; }
-.audio-group-count { color: var(--muted); font-size: .85rem; font-weight: 600; margin-inline-start: .45rem; }
-.audio-grid { margin: 0; padding: 0 0 .65rem; list-style: none; display: grid; gap: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
-.audio-track { display: grid; min-inline-size: 0; gap: .45rem; padding: .7rem; border: 1px solid #38455d; border-radius: .85rem; background: linear-gradient(145deg, #202b3e, #151d2c 85%); }
-.audio-track[data-playing="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px #8cf7e833; }
-.audio-track-heading { display: flex; align-items: center; gap: .6rem; min-inline-size: 0; }
-.audio-track-icon { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: .6rem; flex: none; color: var(--primary); border: 1px solid #5a6e8e; background: #1b2941; }
-.audio-track-icon svg { inline-size: 1.2rem; block-size: 1.2rem; }
-.audio-track-name { font-size: .925rem; font-weight: 700; flex: 1; color: var(--ink); overflow-wrap: anywhere; min-inline-size: 0; }
-.audio-track-time { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.audio-track audio { display: block; inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; block-size: 3.3rem; }
-.audio-track audio[hidden] { display: none; }
-.audio-player-controls { display: grid; gap: .45rem; min-width: 0; }
-.audio-player-buttons { display: flex; gap: .4rem; }
-.audio-player-buttons button { flex: 1; min-width: 0; min-height: 44px; padding: .35rem .4rem; border: 1px solid #5a6e8e; border-radius: .55rem; background: #1b2941; color: var(--ink); font: inherit; font-size: .875rem; cursor: pointer; white-space: nowrap; }
-.audio-player-buttons button:first-child { background: var(--primary); color: var(--button-ink); font-weight: 700; }
-.audio-player-controls input[type="range"] { display: block; width: 100%; min-width: 0; margin: 0; height: 32px; min-block-size: 32px; padding: 0; border: 0; background: transparent; accent-color: var(--primary); cursor: pointer; }
-.audio-player-position { display: flex; justify-content: space-between; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.audio-player-status { color: var(--muted); font-size: .875rem; }
+.audio-samples-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.audio-library-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .43fr) minmax(0, .57fr);
+  min-block-size: 380px;
+}
+.audio-now-playing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  padding: clamp(1rem, 2.4vw, 1.65rem);
+  border-inline-end: 1px solid #3b4b62;
+  background: radial-gradient(ellipse at 10% 0%, #1d4852 0%, transparent 48%), linear-gradient(155deg, #142535, #111a29 78%);
+}
+.audio-artwork {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 430 / 152;
+  max-block-size: 150px;
+  object-fit: cover;
+  border: 1px solid #53667d;
+  border-radius: .9rem;
+  background: #101b2a;
+  box-shadow: 0 8px 22px #0004;
+}
+.audio-selected { min-inline-size: 0; margin-block: auto; }
+.audio-eyebrow {
+  color: var(--primary);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.audio-eyebrow::before { display: none; }
+.audio-selected-title {
+  margin: .3rem 0 .15rem;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.audio-selected-meta {
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.audio-control-bar {
+  display: grid;
+  grid-template-columns: 2rem 2.75rem 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: .45rem;
+  min-inline-size: 0;
+  padding: .5rem .6rem;
+  border: 1px solid #40536b;
+  border-radius: .9rem;
+  background: #0d1725;
+  box-shadow: inset 0 1px #ffffff08;
+}
+.audio-control-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2.35rem;
+  min-block-size: 2.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: .55rem;
+  background: transparent;
+  color: #aebed0;
+  cursor: pointer;
+}
+.audio-control-button:hover { color: var(--primary); background: #1a2c3d; }
+.audio-control-button svg { inline-size: 1.05rem; block-size: 1.05rem; }
+.audio-control-button.audio-main-play {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border-radius: .65rem;
+  background: var(--primary);
+  color: #10202a;
+  box-shadow: 0 4px 16px #55d5ce30;
+}
+.audio-control-button.audio-main-play:hover { filter: brightness(1.08); background: var(--primary); color: #10202a; }
+.audio-control-button.audio-main-play svg { inline-size: 1.35rem; block-size: 1.35rem; }
+.audio-progress-wrap { display: grid; gap: .08rem; min-inline-size: 0; }
+.audio-progress {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 1.55rem;
+  block-size: 1.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.audio-time {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  color: var(--muted);
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.audio-player-status {
+  min-block-size: 0;
+  margin: -.55rem 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.4;
+}
 .audio-player-status:empty { display: none; }
-.audio-player-controls :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.audio-samples .order-now-btn { margin: .05rem 0 0; }
-.audio-sample-note { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.audio-main-element { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.audio-playlist {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 1rem;
+  background: linear-gradient(155deg, #121e2d, #101a28 72%);
+}
+.audio-playlist-scroll {
+  max-block-size: 348px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-inline-end: .25rem;
+  scrollbar-color: #5d7188 #101a28;
+  scrollbar-width: thin;
+}
+.audio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.audio-track {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  background: linear-gradient(110deg, #1c2b3e, #172436 86%);
+}
+.audio-track-select {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.85rem;
+  padding: .35rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .7rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.audio-track-select:hover { background: #21354a; }
+.audio-track[data-selected="true"] .audio-track-select {
+  border-color: #4babb2;
+  background: #1b3c49;
+  box-shadow: inset 0 0 0 1px #8cf7e81a;
+}
+.audio-track-play-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: .55rem;
+  background: #1b3548;
+  color: var(--primary);
+}
+.audio-track-play-icon svg { inline-size: .95rem; block-size: .95rem; }
+.audio-track[data-playing="true"] .audio-track-play-icon {
+  background: var(--primary);
+  color: #10202a;
+}
+.audio-track-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: .87rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-track-time {
+  flex: none;
+  color: var(--muted);
+  font-size: .73rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.audio-track-select:focus-visible,
+.audio-control-button:focus-visible,
+.audio-progress:focus-visible,
+.audio-playlist-scroll:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (max-width: 47.999rem) {
+  .audio-library-layout { grid-template-columns: minmax(0, 1fr); }
+  .audio-now-playing {
+    border-inline-end: 0;
+    border-block-end: 1px solid #3b4b62;
+    padding: 1rem;
+  }
+  .audio-artwork { max-block-size: 145px; }
+  .audio-selected { margin-block: .1rem; }
+  .audio-playlist { padding: .75rem; }
+  .audio-playlist-scroll { max-block-size: 330px; }
+  .audio-control-bar { grid-template-columns: 1.8rem 2.65rem 1.8rem minmax(0, 1fr); gap: .35rem; }
+  .audio-control-button { inline-size: 1.8rem; }
+  .audio-control-button.audio-main-play { inline-size: 2.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .audio-track, .audio-track-select, .audio-control-button { transition: none; }
+}
+@media (forced-colors: active) {
+  .audio-track[data-selected="true"] .audio-track-select { border: 2px solid Highlight; }
+  .audio-control-button.audio-main-play { border: 1px solid ButtonText; }
+}
 
 /* Fail closed: preview activity cannot appear in the activated live checkout. */
 html[data-checkout-mode="live"] [data-preview-only] { display: none !important; }
@@ -827,232 +1044,278 @@ html:not([data-checkout-mode="live"]) [data-live-only] { display: none !importan
 
 
 <section class="card audio-samples" id="audio-samples" aria-labelledby="audio-samples-title">
-  <div class="audio-samples-heading">
-    <p class="audio-eyebrow">The sound experience</p>
-    <h2 id="audio-samples-title">Listen Before You Buy</h2>
-    <p class="audio-intro">Explore 34 real music samples from All About Sounds PH. Choose a mix and press play to hear a preview of our collection.</p>
+  <h2 id="audio-samples-title" class="audio-samples-visually-hidden">Listen Before You Buy</h2>
+  <div class="audio-library-layout">
+    <div class="audio-now-playing">
+      <img class="audio-artwork" src="assets/audio-library-artwork.webp" alt="All About Sounds PH music preview artwork" width="430" height="152" loading="lazy">
+      <div class="audio-selected">
+        <p class="audio-eyebrow">Selected Preview</p>
+        <h3 class="audio-selected-title" id="audioSelectedTitle">All Events</h3>
+        <p class="audio-selected-meta">Music preview · <span id="audioSelectedDuration">7:45</span></p>
+      </div>
+      <div class="audio-control-bar" role="group" aria-label="Music playback controls">
+        <button class="audio-control-button" id="audioPrevious" type="button" aria-label="Previous sample">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 8 12l11 7z" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-control-button audio-main-play" id="audioToggle" type="button" aria-label="Play All Events">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-control-button" id="audioNext" type="button" aria-label="Next sample">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l11 7-11 7z" fill="currentColor"/></svg>
+        </button>
+        <div class="audio-progress-wrap">
+          <input class="audio-progress" id="audioProgress" type="range" min="0" max="465" step="0.1" value="0" aria-label="Seek within All Events">
+          <div class="audio-time"><span id="audioElapsed">0:00</span><span id="audioDuration">7:45</span></div>
+        </div>
+      </div>
+      <p class="audio-player-status" id="audioStatus" role="status" aria-live="polite"></p>
+      <audio id="sampleMainAudio" class="audio-main-element" preload="none" aria-hidden="true"></audio>
+    </div>
+    <div class="audio-playlist">
+      <div class="audio-playlist-scroll" tabindex="0" aria-label="Music samples playlist">
+        <ul class="audio-grid">
+<li class="audio-track" data-src="assets/audio/all-events.mp3" data-duration="465" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play All Events">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-all-events">All Events</span>
+    <span class="audio-track-time">7:45</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/background-music.mp3" data-duration="153" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Background Music">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-background-music">Background Music</span>
+    <span class="audio-track-time">2:33</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/love-songs.mp3" data-duration="294" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Love Songs">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-love-songs">Love Songs</span>
+    <span class="audio-track-time">4:54</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/disco-hype.mp3" data-duration="378" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Disco & Hype Music">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-disco-hype">Disco &amp; Hype Music</span>
+    <span class="audio-track-time">6:18</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/throwback-disco.mp3" data-duration="177" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Throwback Disco Hits">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-throwback-disco">Throwback Disco Hits</span>
+    <span class="audio-track-time">2:57</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/80s-disco.mp3" data-duration="297" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play 80s Disco">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-80s-disco">80s Disco</span>
+    <span class="audio-track-time">4:57</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/oldies.mp3" data-duration="209" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Oldies">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-oldies">Oldies</span>
+    <span class="audio-track-time">3:29</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/soundcheck.mp3" data-duration="174" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Soundcheck">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-soundcheck">Soundcheck</span>
+    <span class="audio-track-time">2:54</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/18TH%20DEBUT%281%29.mp3" data-duration="214" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play 18th Debut">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-18th-debut">18th Debut</span>
+    <span class="audio-track-time">3:34</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/AWARDING%281%29.mp3" data-duration="157" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Awarding">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-awarding">Awarding</span>
+    <span class="audio-track-time">2:37</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/BACKGROUND%20MUSIC%20%28FOR%20EMCEE%20X%20HOST%29%281%29.mp3" data-duration="158" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Background Music (For Emcee x Host)">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-background-music-for-emcee-x-host">Background Music (For Emcee x Host)</span>
+    <span class="audio-track-time">2:38</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/BACKGROUND%20MUSIC%20FOR%20HONORABLE%20VISITORS%281%29.mp3" data-duration="246" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Background Music for Honorable Visitors">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-background-music-for-honorable-visitors">Background Music for Honorable Visitors</span>
+    <span class="audio-track-time">4:06</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/BALLROOM%281%29.mp3" data-duration="188" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Ballroom">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-ballroom">Ballroom</span>
+    <span class="audio-track-time">3:08</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/CHA%20CHA%281%29.mp3" data-duration="182" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Cha Cha">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-cha-cha">Cha Cha</span>
+    <span class="audio-track-time">3:02</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/CHRISTMAS%281%29.mp3" data-duration="126" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Christmas">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-christmas">Christmas</span>
+    <span class="audio-track-time">2:06</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/CORPORATE%281%29.mp3" data-duration="137" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Corporate">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-corporate">Corporate</span>
+    <span class="audio-track-time">2:17</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/GRADUATION%281%29.mp3" data-duration="211" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Graduation">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-graduation">Graduation</span>
+    <span class="audio-track-time">3:31</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/KIDS%20BIRTHDAY%20SONG%281%29.mp3" data-duration="69" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Kids Birthday Song">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-kids-birthday-song">Kids Birthday Song</span>
+    <span class="audio-track-time">1:09</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/MISS%20GAY%281%29.mp3" data-duration="201" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Miss Gay">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-miss-gay">Miss Gay</span>
+    <span class="audio-track-time">3:21</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/NATIONAL%20ANTHEM%281%29.mp3" data-duration="72" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play National Anthem">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-national-anthem">National Anthem</span>
+    <span class="audio-track-time">1:12</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/PRAYER%281%29.mp3" data-duration="270" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Prayer">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-prayer">Prayer</span>
+    <span class="audio-track-time">4:30</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/TANGO%281%29.mp3" data-duration="225" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Tango">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-tango">Tango</span>
+    <span class="audio-track-time">3:45</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/WEDDING%281%29.mp3" data-duration="104" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play Wedding">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-event-wedding">Wedding</span>
+    <span class="audio-track-time">1:44</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-01.mp3" data-duration="150" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 1">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-01">DJ Mix Preview 1</span>
+    <span class="audio-track-time">2:30</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-02.mp3" data-duration="203" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 2">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-02">DJ Mix Preview 2</span>
+    <span class="audio-track-time">3:23</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-03.mp3" data-duration="113" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 3">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-03">DJ Mix Preview 3</span>
+    <span class="audio-track-time">1:53</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-04.mp3" data-duration="135" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 4">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-04">DJ Mix Preview 4</span>
+    <span class="audio-track-time">2:15</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-05.mp3" data-duration="79" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 5">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-05">DJ Mix Preview 5</span>
+    <span class="audio-track-time">1:19</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-06.mp3" data-duration="146" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 6">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-06">DJ Mix Preview 6</span>
+    <span class="audio-track-time">2:26</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-07.mp3" data-duration="146" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 7">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-07">DJ Mix Preview 7</span>
+    <span class="audio-track-time">2:26</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-08.mp3" data-duration="135" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 8">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-08">DJ Mix Preview 8</span>
+    <span class="audio-track-time">2:15</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-09.mp3" data-duration="187" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 9">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-09">DJ Mix Preview 9</span>
+    <span class="audio-track-time">3:07</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-10.mp3" data-duration="127" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 10">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-10">DJ Mix Preview 10</span>
+    <span class="audio-track-time">2:07</span>
+  </button>
+</li>
+<li class="audio-track" data-src="assets/audio/dj-preview-11.mp3" data-duration="72" data-selected="false" data-playing="false">
+  <button class="audio-track-select" type="button" aria-pressed="false" aria-label="Play DJ Mix Preview 11">
+    <span class="audio-track-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    <span class="audio-track-name" id="track-dj-preview-11">DJ Mix Preview 11</span>
+    <span class="audio-track-time">1:12</span>
+  </button>
+</li>
+        </ul>
+      </div>
+    </div>
   </div>
-  <details class="audio-group" open>
-    <summary>Event &amp; genre samples <span class="audio-group-count">(8)</span></summary>
-    <ul class="audio-grid">
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-all-events">All Events</span><span class="audio-track-time">7:45</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-all-events" src="assets/audio/all-events.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-background-music">Background Music</span><span class="audio-track-time">2:33</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-background-music" src="assets/audio/background-music.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-disco-hype">Disco &amp; Hype Music</span><span class="audio-track-time">6:18</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-disco-hype" src="assets/audio/disco-hype.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-love-songs">Love Songs</span><span class="audio-track-time">4:54</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-love-songs" src="assets/audio/love-songs.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-oldies">Oldies</span><span class="audio-track-time">3:29</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-oldies" src="assets/audio/oldies.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-soundcheck">Soundcheck</span><span class="audio-track-time">2:54</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-soundcheck" src="assets/audio/soundcheck.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-throwback-disco">Throwback Disco Hits</span><span class="audio-track-time">2:57</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-throwback-disco" src="assets/audio/throwback-disco.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-80s-disco">80s Disco</span><span class="audio-track-time">4:57</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-80s-disco" src="assets/audio/80s-disco.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-    </ul>
-  </details>
-  <details class="audio-group">
-    <summary>Special event &amp; dance samples <span class="audio-group-count">(15)</span></summary>
-    <ul class="audio-grid">
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-18th-debut">18th Debut</span><span class="audio-track-time">3:34</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-18th-debut" src="assets/audio/18TH%20DEBUT%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-awarding">Awarding</span><span class="audio-track-time">2:37</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-awarding" src="assets/audio/AWARDING%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-background-music-for-emcee-x-host">Background Music (For Emcee x Host)</span><span class="audio-track-time">2:38</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-background-music-for-emcee-x-host" src="assets/audio/BACKGROUND%20MUSIC%20%28FOR%20EMCEE%20X%20HOST%29%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-background-music-for-honorable-visitors">Background Music for Honorable Visitors</span><span class="audio-track-time">4:06</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-background-music-for-honorable-visitors" src="assets/audio/BACKGROUND%20MUSIC%20FOR%20HONORABLE%20VISITORS%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-ballroom">Ballroom</span><span class="audio-track-time">3:08</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-ballroom" src="assets/audio/BALLROOM%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-cha-cha">Cha Cha</span><span class="audio-track-time">3:02</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-cha-cha" src="assets/audio/CHA%20CHA%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-christmas">Christmas</span><span class="audio-track-time">2:06</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-christmas" src="assets/audio/CHRISTMAS%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-corporate">Corporate</span><span class="audio-track-time">2:17</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-corporate" src="assets/audio/CORPORATE%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-graduation">Graduation</span><span class="audio-track-time">3:31</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-graduation" src="assets/audio/GRADUATION%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-kids-birthday-song">Kids Birthday Song</span><span class="audio-track-time">1:09</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-kids-birthday-song" src="assets/audio/KIDS%20BIRTHDAY%20SONG%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-miss-gay">Miss Gay</span><span class="audio-track-time">3:21</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-miss-gay" src="assets/audio/MISS%20GAY%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-national-anthem">National Anthem</span><span class="audio-track-time">1:12</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-national-anthem" src="assets/audio/NATIONAL%20ANTHEM%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-prayer">Prayer</span><span class="audio-track-time">4:30</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-prayer" src="assets/audio/PRAYER%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-tango">Tango</span><span class="audio-track-time">3:45</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-tango" src="assets/audio/TANGO%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-event-wedding">Wedding</span><span class="audio-track-time">1:44</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-event-wedding" src="assets/audio/WEDDING%281%29.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-    </ul>
-  </details>
-  <details class="audio-group">
-    <summary>More DJ mix previews <span class="audio-group-count">(11)</span></summary>
-    <ul class="audio-grid">
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-01">DJ Mix Preview 1</span><span class="audio-track-time">2:30</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-01" src="assets/audio/dj-preview-01.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-02">DJ Mix Preview 2</span><span class="audio-track-time">3:23</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-02" src="assets/audio/dj-preview-02.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-03">DJ Mix Preview 3</span><span class="audio-track-time">1:53</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-03" src="assets/audio/dj-preview-03.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-04">DJ Mix Preview 4</span><span class="audio-track-time">2:15</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-04" src="assets/audio/dj-preview-04.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-05">DJ Mix Preview 5</span><span class="audio-track-time">1:19</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-05" src="assets/audio/dj-preview-05.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-06">DJ Mix Preview 6</span><span class="audio-track-time">2:26</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-06" src="assets/audio/dj-preview-06.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-07">DJ Mix Preview 7</span><span class="audio-track-time">2:26</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-07" src="assets/audio/dj-preview-07.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-08">DJ Mix Preview 8</span><span class="audio-track-time">2:15</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-08" src="assets/audio/dj-preview-08.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-09">DJ Mix Preview 9</span><span class="audio-track-time">3:07</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-09" src="assets/audio/dj-preview-09.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-10">DJ Mix Preview 10</span><span class="audio-track-time">2:07</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-10" src="assets/audio/dj-preview-10.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-      <li class="audio-track">
-        <div class="audio-track-heading"><span class="audio-track-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v2m4-6v10m5-15v20m5-15v10m4-7v4"/></svg></span><span class="audio-track-name" id="track-dj-preview-11">DJ Mix Preview 11</span><span class="audio-track-time">1:12</span></div>
-        <audio controls preload="none" loading="lazy" aria-labelledby="track-dj-preview-11" src="assets/audio/dj-preview-11.mp3" controlslist="nodownload">
-          Your browser does not support audio playback.
-        </audio>
-      </li>
-    </ul>
-  </details>
-  <p class="audio-sample-note">Drag the progress bar or use the 10-second skip buttons to jump within a sample. Listen at your own pace. Playing a new sample pauses the previous one, so you won't hear two tracks at the same time.</p>
-  <a class="order-now-btn" href="#order-information">Order Now</a>
 </section>
 
 <div class="card reviews-card">
@@ -1410,159 +1673,209 @@ window.checkoutUX.activate();
 
 <script id="audio-sample-playback">
 (() => {
-  const players = Array.from(document.querySelectorAll("video.product-img, #audio-samples audio"));
-  for (const player of players) {
-    const card = player.closest(".audio-track");
-    player.addEventListener("play", () => {
-      for (const other of players) {
-        if (other !== player && !other.paused) other.pause();
-      }
-      if (card) card.dataset.playing = "true";
-    });
-    function clearPlaying() { if (card) delete card.dataset.playing; }
-    player.addEventListener("pause", clearPlaying);
-    player.addEventListener("ended", clearPlaying);
-    player.addEventListener("error", clearPlaying);
-  }
-  // Use explicit seek controls, with an on-demand full-file fallback when
-  // the hosting/browser combination cannot seek a remote MP3 by byte range.
+  const section = document.getElementById("audio-samples");
+  const tracks = Array.from(section?.querySelectorAll(".audio-track") || []);
+  const audio = document.getElementById("sampleMainAudio");
+  const selectedTitle = document.getElementById("audioSelectedTitle");
+  const selectedDuration = document.getElementById("audioSelectedDuration");
+  const progress = document.getElementById("audioProgress");
+  const elapsed = document.getElementById("audioElapsed");
+  const total = document.getElementById("audioDuration");
+  const playButton = document.getElementById("audioToggle");
+  const previousButton = document.getElementById("audioPrevious");
+  const nextButton = document.getElementById("audioNext");
+  const status = document.getElementById("audioStatus");
+  const productVideo = document.querySelector("video.product-img");
+  if (!tracks.length || !audio || !progress || !playButton) return;
+
+  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/></svg>';
   const formatTime = seconds => {
-    const whole = Math.max(0, Math.floor(seconds || 0));
+    const whole = Math.max(0, Math.floor(Number(seconds) || 0));
     return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
   };
-  const samples = players.filter(player => player.tagName === "AUDIO");
-  let active = null;
-  const seekJobs = new Map();
-  function select(player) {
-    if (active === player) return;
-    active = player;
-    for (const other of players) if (other !== player && !other.paused) other.pause();
-    for (const [other, job] of seekJobs) {
-      if (other !== player) job.abort();
-    }
+  const trackName = index => tracks[index]?.querySelector(".audio-track-name")?.textContent.trim() || "Music sample";
+  const advertisedDuration = index => Number(tracks[index]?.dataset.duration || 0);
+  let activeIndex = -1;
+  let sourceUrl = "";
+  let blobUrl = null;
+  let seekController = null;
+  let dragging = false;
+
+  function actualDuration() {
+    return Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : advertisedDuration(activeIndex);
   }
-  for (const player of samples) {
-    const card = player.closest(".audio-track");
-    const name = card.querySelector(".audio-track-name").textContent;
-    const [minutes, seconds] = card.querySelector(".audio-track-time").textContent.split(":").map(Number);
-    const advertisedDuration = minutes * 60 + seconds;
-    const original = player.src;
-    let blobURL = null;
-    let pending = null;
-    let dragging = false;
-    let busy = false;
-    const duration = () => Number.isFinite(player.duration) && player.duration > 0 ? player.duration : advertisedDuration;
-    const ui = document.createElement("div");
-    ui.className = "audio-player-controls";
-    ui.innerHTML = '<div class="audio-player-buttons"><button type="button">Play</button><button type="button">−10s</button><button type="button">+10s</button></div><input type="range" min="0" step="0.1" value="0"><div class="audio-player-position"><span>0:00</span><span></span></div><p class="audio-player-status" role="status"></p>';
-    const [play, back, forward] = ui.querySelectorAll("button");
-    const slider = ui.querySelector("input");
-    const [elapsed, total] = ui.querySelectorAll(".audio-player-position span");
-    const status = ui.querySelector(".audio-player-status");
-    back.setAttribute("aria-label", "Skip back 10 seconds: " + name);
-    forward.setAttribute("aria-label", "Skip forward 10 seconds: " + name);
-    slider.setAttribute("aria-label", "Seek within " + name);
-    player.after(ui);
-    player.removeAttribute("controls");
-    player.removeAttribute("loading");
-    player.hidden = true;
-    function sync() {
-      slider.max = duration();
-      if (!dragging) slider.value = pending ?? player.currentTime ?? 0;
-      elapsed.textContent = formatTime(Number(slider.value));
-      total.textContent = formatTime(duration());
-      slider.setAttribute("aria-valuetext", elapsed.textContent + " of " + total.textContent);
-      play.textContent = player.paused ? "Play" : "Pause";
-      play.setAttribute("aria-label", (player.paused ? "Play " : "Pause ") + name);
-    }
-    function seekableAt(target) {
-      for (let i = 0; i < player.seekable.length; i++) {
-        if (target >= player.seekable.start(i) && target <= player.seekable.end(i)) return true;
+  function renderTrackStates() {
+    tracks.forEach((track, index) => {
+      const selected = index === activeIndex;
+      const playing = selected && !audio.paused;
+      track.dataset.selected = String(selected);
+      track.dataset.playing = String(playing);
+      const button = track.querySelector(".audio-track-select");
+      const icon = track.querySelector(".audio-track-play-icon");
+      if (button) {
+        button.setAttribute("aria-pressed", String(selected));
+        button.setAttribute("aria-label", (playing ? "Pause " : "Play ") + trackName(index));
       }
-      return false;
-    }
-    const playAudio = () => player.play().catch(() => { status.textContent = "Tap Play to resume."; });
-    function waitForMetadata(signal) {
-      if (player.readyState >= 1) return Promise.resolve();
-      return new Promise((resolve, reject) => {
-        const cleanup = () => {
-          player.removeEventListener("loadedmetadata", ready);
-          player.removeEventListener("error", failed);
-          signal.removeEventListener("abort", failed);
-        };
-        const ready = () => { cleanup(); resolve(); };
-        const failed = () => { cleanup(); reject(new Error("Audio could not load")); };
-        player.addEventListener("loadedmetadata", ready, {once: true});
-        player.addEventListener("error", failed, {once: true});
-        signal.addEventListener("abort", failed, {once: true});
-        if (signal.aborted) failed();
-      });
-    }
-    async function seek(target) {
-      select(player);
-      pending = Math.max(0, Math.min(duration(), target));
-      sync();
-      if (busy) return;
-      if (seekableAt(pending) || (blobURL && player.readyState >= 1)) {
-        player.currentTime = pending;
-        pending = null;
-        sync();
-        return;
+      if (icon) icon.innerHTML = playing ? pauseIcon : playIcon;
+    });
+    const name = trackName(activeIndex);
+    playButton.innerHTML = audio.paused ? playIcon : pauseIcon;
+    playButton.setAttribute("aria-label", (audio.paused ? "Play " : "Pause ") + name);
+  }
+  function updateProgress() {
+    if (activeIndex < 0) return;
+    const duration = actualDuration();
+    progress.max = duration || 1;
+    if (!dragging) progress.value = Math.min(Number(audio.currentTime) || 0, duration || 0);
+    elapsed.textContent = formatTime(progress.value);
+    total.textContent = formatTime(duration);
+    selectedDuration.textContent = formatTime(duration);
+    progress.setAttribute("aria-valuetext", elapsed.textContent + " of " + total.textContent);
+  }
+  function renderSelection() {
+    const name = trackName(activeIndex);
+    const duration = formatTime(advertisedDuration(activeIndex));
+    selectedTitle.textContent = name;
+    selectedDuration.textContent = duration;
+    progress.value = 0;
+    progress.max = advertisedDuration(activeIndex) || 1;
+    progress.setAttribute("aria-label", "Seek within " + name);
+    elapsed.textContent = "0:00";
+    total.textContent = duration;
+    progress.setAttribute("aria-valuetext", "0:00 of " + duration);
+    renderTrackStates();
+  }
+  function releaseBlob() {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = null;
+  }
+  function setTrack(index, autoplay) {
+    if (index < 0 || index >= tracks.length) return;
+    if (index !== activeIndex) {
+      if (seekController) {
+        seekController.abort();
+        seekController = null;
       }
-      busy = true;
-      const job = new AbortController();
-      seekJobs.set(player, job);
-      status.textContent = "Preparing audio for skipping…";
-      const shouldResume = !player.paused;
-      try {
-        if (!blobURL) {
-          const response = await fetch(original, {signal: job.signal});
-          if (!response.ok) throw new Error("Audio request failed");
-          const file = await response.blob();
-          if (!file.size || file.type.includes("text/html")) throw new Error("Invalid audio");
-          if (job.signal.aborted) return;
-          blobURL = URL.createObjectURL(file.slice(0, file.size, "audio/mpeg"));
-          player.src = blobURL;
-          player.load();
-        }
-        await waitForMetadata(job.signal);
-        if (job.signal.aborted || active !== player) return;
-        player.currentTime = Math.max(0, Math.min(duration(), pending ?? 0));
-        status.textContent = "";
-        if (shouldResume) await playAudio();
-      } catch (error) {
-        if (!job.signal.aborted) status.textContent = "Couldn't skip yet. Try again after the audio loads.";
-        else status.textContent = "";
-      } finally {
-        busy = false;
-        pending = null;
-        seekJobs.delete(player);
-        sync();
-      }
+      audio.pause();
+      releaseBlob();
+      activeIndex = index;
+      sourceUrl = new URL(tracks[index].dataset.src, document.baseURI).href;
+      audio.src = sourceUrl;
+      audio.load();
     }
-    play.addEventListener("click", () => {
-      select(player);
-      if (busy) return;
+    renderSelection();
+    if (autoplay) playAudio();
+  }
+  async function playAudio() {
+    if (productVideo && !productVideo.paused) productVideo.pause();
+    status.textContent = "";
+    try {
+      await audio.play();
+    } catch (error) {
+      status.textContent = "Tap Play to start this preview.";
+    }
+    renderTrackStates();
+  }
+  function togglePlayback() {
+    if (activeIndex < 0) setTrack(0, false);
+    if (audio.paused) playAudio();
+    else audio.pause();
+  }
+  function moveTrack(direction) {
+    const next = (activeIndex + direction + tracks.length) % tracks.length;
+    setTrack(next, true);
+  }
+  function canSeekTo(target) {
+    for (let index = 0; index < audio.seekable.length; index++) {
+      if (target >= audio.seekable.start(index) && target <= audio.seekable.end(index)) return true;
+    }
+    return false;
+  }
+  function waitForMetadata(signal) {
+    if (audio.readyState >= 1) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        audio.removeEventListener("loadedmetadata", ready);
+        audio.removeEventListener("error", failed);
+        signal.removeEventListener("abort", failed);
+      };
+      const ready = () => { cleanup(); resolve(); };
+      const failed = () => { cleanup(); reject(new Error("Audio could not load")); };
+      audio.addEventListener("loadedmetadata", ready, {once:true});
+      audio.addEventListener("error", failed, {once:true});
+      signal.addEventListener("abort", failed, {once:true});
+      if (signal.aborted) failed();
+    });
+  }
+  async function seekTo(target) {
+    if (activeIndex < 0) return;
+    const requested = Math.max(0, Math.min(actualDuration(), Number(target) || 0));
+    if (canSeekTo(requested) || blobUrl) {
+      try { audio.currentTime = requested; } catch (error) {}
+      updateProgress();
+      return;
+    }
+    if (seekController) seekController.abort();
+    const controller = new AbortController();
+    seekController = controller;
+    const resume = !audio.paused;
+    const requestedSource = sourceUrl;
+    status.textContent = "Preparing sample for seeking…";
+    try {
+      const response = await fetch(requestedSource, {signal:controller.signal});
+      if (!response.ok) throw new Error("Audio request failed");
+      const file = await response.blob();
+      if (!file.size || file.type.includes("text/html")) throw new Error("Invalid audio");
+      if (controller.signal.aborted || sourceUrl !== requestedSource) return;
+      blobUrl = URL.createObjectURL(file.slice(0, file.size, "audio/mpeg"));
+      audio.src = blobUrl;
+      audio.load();
+      await waitForMetadata(controller.signal);
+      if (controller.signal.aborted) return;
+      audio.currentTime = Math.min(requested, Number.isFinite(audio.duration) ? audio.duration : requested);
       status.textContent = "";
-      if (player.paused) playAudio();
-      else player.pause();
-    });
-    back.addEventListener("click", () => seek((pending ?? player.currentTime) - 10));
-    forward.addEventListener("click", () => seek((pending ?? player.currentTime) + 10));
-    slider.addEventListener("input", () => {
-      dragging = true;
-      elapsed.textContent = formatTime(Number(slider.value));
-      slider.setAttribute("aria-valuetext", elapsed.textContent + " of " + total.textContent);
-    });
-    slider.addEventListener("change", () => {
-      dragging = false;
-      seek(Number(slider.value));
-    });
-    player.addEventListener("play", () => select(player));
-    for (const event of ["loadedmetadata", "durationchange", "timeupdate", "play", "pause", "ended", "seeked"]) player.addEventListener(event, sync);
-    player.addEventListener("error", () => { if (!busy) status.textContent = "Audio couldn't load. Tap Play to retry."; });
-    sync();
+      if (resume) await audio.play();
+    } catch (error) {
+      if (!controller.signal.aborted) status.textContent = "Couldn't seek yet. Try again after the sample loads.";
+    } finally {
+      if (seekController === controller) seekController = null;
+      updateProgress();
+      renderTrackStates();
+    }
   }
+
+  tracks.forEach((track, index) => {
+    const button = track.querySelector(".audio-track-select");
+    button?.addEventListener("click", () => {
+      if (index === activeIndex && !audio.paused) audio.pause();
+      else setTrack(index, true);
+    });
+  });
+  playButton.addEventListener("click", togglePlayback);
+  previousButton?.addEventListener("click", () => moveTrack(-1));
+  nextButton?.addEventListener("click", () => moveTrack(1));
+  progress.addEventListener("input", () => {
+    dragging = true;
+    elapsed.textContent = formatTime(progress.value);
+    progress.setAttribute("aria-valuetext", elapsed.textContent + " of " + total.textContent);
+  });
+  progress.addEventListener("change", () => {
+    dragging = false;
+    seekTo(progress.value);
+  });
+  audio.addEventListener("play", renderTrackStates);
+  audio.addEventListener("pause", renderTrackStates);
+  audio.addEventListener("ended", () => { updateProgress(); renderTrackStates(); });
+  ["loadedmetadata","durationchange","timeupdate","seeked"].forEach(event => audio.addEventListener(event, updateProgress));
+  audio.addEventListener("error", () => {
+    status.textContent = "Audio couldn't load. Tap Play to retry.";
+    renderTrackStates();
+  });
+  if (productVideo) productVideo.addEventListener("play", () => { if (!audio.paused) audio.pause(); });
+  setTrack(0, false);
 })();
 </script>
 
