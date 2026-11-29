@@ -767,16 +767,116 @@ footer { text-align: center; padding: 1.4rem 1rem 2.2rem; color: var(--muted); f
   border-inline-end: 1px solid #3b4b62;
   background: radial-gradient(ellipse at 10% 0%, #1d4852 0%, transparent 48%), linear-gradient(155deg, #142535, #111a29 78%);
 }
-.audio-artwork {
+.audio-artwork-stage {
+  position: relative;
+  isolation: isolate;
   display: block;
   inline-size: 100%;
   aspect-ratio: 430 / 152;
   max-block-size: 150px;
-  object-fit: cover;
+  overflow: hidden;
   border: 1px solid #53667d;
   border-radius: .9rem;
   background: #101b2a;
   box-shadow: 0 8px 22px #0004;
+  --audio-pulse: 0;
+}
+.audio-artwork {
+  position: relative;
+  z-index: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: none;
+  object-fit: cover;
+  border: 0;
+  border-radius: inherit;
+  background: #101b2a;
+  box-shadow: none;
+}
+.audio-artwork-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--audio-pulse);
+  background:
+    radial-gradient(ellipse at 29% 50%, #38e8f0 0%, transparent 33%),
+    radial-gradient(ellipse at 76% 48%, #9e8aff 0%, transparent 42%);
+  mix-blend-mode: screen;
+  transition: opacity 65ms linear;
+}
+.audio-record-overlay {
+  position: absolute;
+  z-index: 2;
+  left: 29.2%;
+  top: 50%;
+  inline-size: 23%;
+  max-inline-size: 100px;
+  aspect-ratio: 1;
+  border: 1px solid #637b91;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #111b27 0 2px, #2b3b4d 2.5px 3px, #101923 3.5px 6px);
+  box-shadow: 0 0 0 3px #08111b, 0 0 0 5px #53677c88, inset 0 0 13px #000c, 0 3px 12px #000a;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+.audio-record-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 1px solid #9cb4ca55;
+  border-radius: 50%;
+  box-shadow: inset 0 0 9px #0009;
+}
+.audio-record-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 32%;
+  aspect-ratio: 1;
+  border: 2px solid #17647a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #9af9ed, #24bfd0 68%, #117c99);
+  color: #083044;
+  font-size: clamp(12px, 2.6vw, 19px);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #0b1723, 0 0 12px #53d8e5aa;
+  transform: translate(-50%, -50%);
+}
+.audio-artwork-stage.is-playing .audio-record-overlay {
+  animation: audio-record-spin 2.8s linear infinite;
+}
+@keyframes audio-record-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.audio-visualizer {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 7px;
+  bottom: 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2px;
+  block-size: 19px;
+  pointer-events: none;
+}
+.audio-visualizer span {
+  flex: 1 1 0;
+  min-inline-size: 1px;
+  block-size: 2px;
+  max-block-size: 100%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(to top, #27c3cf, #83eee8 58%, #c0adff);
+  box-shadow: 0 0 5px #6cece766;
+  opacity: .94;
+  transition: block-size 55ms linear;
 }
 .audio-selected { min-inline-size: 0; margin-block: auto; }
 .audio-eyebrow {
@@ -973,7 +1073,7 @@ footer { text-align: center; padding: 1.4rem 1rem 2.2rem; color: var(--muted); f
     border-block-end: 1px solid #3b4b62;
     padding: 1rem;
   }
-  .audio-artwork { max-block-size: 145px; }
+  .audio-artwork-stage { max-block-size: 145px; }
   .audio-selected { margin-block: .1rem; }
   .audio-playlist { padding: .75rem; }
   .audio-playlist-scroll { max-block-size: 330px; }
@@ -983,6 +1083,8 @@ footer { text-align: center; padding: 1.4rem 1rem 2.2rem; color: var(--muted); f
 }
 @media (prefers-reduced-motion: reduce) {
   .audio-track, .audio-track-select, .audio-control-button { transition: none; }
+  .audio-record-overlay { animation: none !important; }
+  .audio-visualizer span, .audio-artwork-stage::after { transition: none; }
 }
 @media (forced-colors: active) {
   .audio-track[data-selected="true"] .audio-track-select { border: 2px solid Highlight; }
@@ -1047,7 +1149,11 @@ html:not([data-checkout-mode="live"]) [data-live-only] { display: none !importan
   <h2 id="audio-samples-title" class="audio-samples-visually-hidden">Listen Before You Buy</h2>
   <div class="audio-library-layout">
     <div class="audio-now-playing">
-      <img class="audio-artwork" src="assets/audio-library-artwork.webp" alt="All About Sounds PH music preview artwork" width="430" height="152" loading="lazy">
+      <div class="audio-artwork-stage" id="audioArtworkStage">
+        <img class="audio-artwork" src="assets/audio-library-artwork.webp" alt="All About Sounds PH music preview artwork" width="430" height="152" loading="lazy">
+        <span class="audio-record-overlay" aria-hidden="true"><span class="audio-record-label">♫</span></span>
+        <div class="audio-visualizer" id="audioVisualizer" aria-hidden="true"></div>
+      </div>
       <div class="audio-selected">
         <p class="audio-eyebrow">Selected Preview</p>
         <h3 class="audio-selected-title" id="audioSelectedTitle">All Events</h3>
@@ -1686,7 +1792,98 @@ window.checkoutUX.activate();
   const nextButton = document.getElementById("audioNext");
   const status = document.getElementById("audioStatus");
   const productVideo = document.querySelector("video.product-img");
+  const artworkStage = document.getElementById("audioArtworkStage");
+  const visualizer = document.getElementById("audioVisualizer");
   if (!tracks.length || !audio || !progress || !playButton) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const visualizerBars = [];
+  if (visualizer) {
+    for (let i = 0; i < 40; i++) {
+      const bar = document.createElement("span");
+      visualizer.appendChild(bar);
+      visualizerBars.push(bar);
+    }
+  }
+  let audioContext = null;
+  let analyser = null;
+  let mediaSource = null;
+  let frequencyData = null;
+  let visualizerFrame = 0;
+  const smoothedLevels = visualizerBars.map(() => 0);
+
+  function setupAudioVisualizer() {
+    if (!artworkStage || !visualizerBars.length || reducedMotion.matches || analyser) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    try {
+      audioContext = new AudioContextClass();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.76;
+      mediaSource = audioContext.createMediaElementSource(audio);
+      mediaSource.connect(analyser);
+      analyser.connect(audioContext.destination);
+      frequencyData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (error) {
+      analyser = null;
+    }
+  }
+
+  function drawAudioVisualizer() {
+    if (!analyser || audio.paused || document.hidden || reducedMotion.matches) {
+      visualizerFrame = 0;
+      return;
+    }
+    analyser.getByteFrequencyData(frequencyData);
+    let energy = 0;
+    const count = visualizerBars.length;
+    visualizerBars.forEach((bar, index) => {
+      const start = Math.floor(Math.pow(index / count, 1.7) * frequencyData.length);
+      const end = Math.max(start + 1, Math.floor(Math.pow((index + 1) / count, 1.7) * frequencyData.length));
+      let sum = 0;
+      for (let bin = start; bin < Math.min(end, frequencyData.length); bin++) sum += frequencyData[bin];
+      const raw = sum / Math.max(1, Math.min(end, frequencyData.length) - start) / 255;
+      const level = Math.max(raw * 0.92, smoothedLevels[index] * 0.78);
+      smoothedLevels[index] = level;
+      bar.style.blockSize = (2 + level * 17).toFixed(1) + "px";
+      energy += level;
+    });
+    artworkStage.style.setProperty("--audio-pulse", Math.min(0.42, energy / count * 0.85).toFixed(3));
+    visualizerFrame = requestAnimationFrame(drawAudioVisualizer);
+  }
+
+  function startAudioVisualizer() {
+    if (!artworkStage) return;
+    artworkStage.classList.add("is-playing");
+    if (reducedMotion.matches) return;
+    setupAudioVisualizer();
+    if (!analyser || visualizerFrame) return;
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    visualizerFrame = requestAnimationFrame(drawAudioVisualizer);
+  }
+
+  function stopAudioVisualizer() {
+    if (visualizerFrame) cancelAnimationFrame(visualizerFrame);
+    visualizerFrame = 0;
+    if (artworkStage) {
+      artworkStage.classList.remove("is-playing");
+      artworkStage.style.setProperty("--audio-pulse", "0");
+    }
+    visualizerBars.forEach(bar => { bar.style.blockSize = "2px"; });
+    smoothedLevels.fill(0);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAudioVisualizer();
+    else if (!audio.paused) startAudioVisualizer();
+  });
+  if (reducedMotion.addEventListener) {
+    reducedMotion.addEventListener("change", event => {
+      if (event.matches) stopAudioVisualizer();
+      else if (!audio.paused) startAudioVisualizer();
+    });
+  }
 
   const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
   const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -1772,8 +1969,13 @@ window.checkoutUX.activate();
   async function playAudio() {
     if (productVideo && !productVideo.paused) productVideo.pause();
     status.textContent = "";
+    setupAudioVisualizer();
+    const resumeContext = audioContext && audioContext.state === "suspended"
+      ? audioContext.resume().catch(() => {})
+      : Promise.resolve();
     try {
-      await audio.play();
+      const playback = audio.play();
+      await Promise.all([playback, resumeContext]);
     } catch (error) {
       status.textContent = "Tap Play to start this preview.";
     }
@@ -1866,9 +2068,9 @@ window.checkoutUX.activate();
     dragging = false;
     seekTo(progress.value);
   });
-  audio.addEventListener("play", renderTrackStates);
-  audio.addEventListener("pause", renderTrackStates);
-  audio.addEventListener("ended", () => { updateProgress(); renderTrackStates(); });
+  audio.addEventListener("play", () => { renderTrackStates(); startAudioVisualizer(); });
+  audio.addEventListener("pause", () => { renderTrackStates(); stopAudioVisualizer(); });
+  audio.addEventListener("ended", () => { updateProgress(); renderTrackStates(); stopAudioVisualizer(); });
   ["loadedmetadata","durationchange","timeupdate","seeked"].forEach(event => audio.addEventListener(event, updateProgress));
   audio.addEventListener("error", () => {
     status.textContent = "Audio couldn't load. Tap Play to retry.";
