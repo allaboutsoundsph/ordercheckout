@@ -56,7 +56,8 @@
     for (const name of ["name", "phone", "address", "landmark"]) {
       body.append(name, String(fields[name] || ""));
     }
-    if (requestId) body.append("orderId", String(requestId));\n    const response = await fetch(config.sheetURL, {method: "POST", body});
+    if (requestId) body.append("orderId", String(requestId));
+    const response = await fetch(config.sheetURL, {method: "POST", body});
     if (!response.ok) throw new Error("Order submission failed");
     const result = await response.json();
     if (!result || result.success !== true) throw new Error("Order not saved");
