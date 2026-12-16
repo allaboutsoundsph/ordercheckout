@@ -35,6 +35,35 @@
       else sessionStorage.removeItem(key);
     } catch {}
   }
+  const requestKey = "aas-checkout-request-v1-live";
+  function fingerprintFields(fields) {
+    const value = JSON.stringify(fields);
+    let a = 0x811c9dc5;
+    let b = 0x9e3779b9;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 0x01000193);
+      b = Math.imul(b ^ code, 0x85ebca6b);
+    }
+    return (a >>> 0).toString(16).padStart(8, "0") +
+      (b >>> 0).toString(16).padStart(8, "0") + "-" + value.length;
+  }
+  function getRequestId(fields) {
+    if (!runtime.isLive) return "";
+    const fingerprint = fingerprintFields(fields);
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(requestKey) || "null");
+      if (stored && stored.fingerprint === fingerprint && stored.id) return stored.id;
+    } catch {}
+    const id = (typeof crypto !== "undefined" && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "aas-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    try { sessionStorage.setItem(requestKey, JSON.stringify({fingerprint, id})); } catch {}
+    return id;
+  }
+  function clearRequestId() {
+    try { sessionStorage.removeItem(requestKey); } catch {}
+  }
   function normalizePhone(value) {
     const compact = String(value).trim().replace(/[\s()-]/g, "");
     if (/^09\d{9}$/.test(compact)) return "+63" + compact.slice(1);
@@ -143,6 +172,7 @@
   function saved(message) {
     busy = false;
     setState("saved");
+    clearRequestId();
     renderState();
     confirmationMessage = message;
     details.value = message;
@@ -175,7 +205,8 @@
   closeConfirmation.addEventListener("click", closeSavedDialog);
   reset.addEventListener("click", () => {
     if (busy) return;
-    if (state !== "saved" && !window.confirm("Have you confirmed with All About Sounds PH that your previous order was not saved? Only retry if it was not saved.")) return;
+    if (state !== "saved" && !window.confirm(runtime.isLive ? "Retry this order? The same order reference will be reused, so the system can recognize an order that was already saved and avoid adding it twice." : "Have you confirmed with All About Sounds PH that your previous order was not saved? Only retry if it was not saved.")) return;
+    if (state === "saved") clearRequestId();
     setState("");
     renderState();
     btn.focus();
@@ -193,7 +224,7 @@
     renderState();
     updateSticky();
   });
-  window.checkoutUX = Object.freeze({normalizePhone, validatePhone, begin, saved, uncertain, activate() { ready = true; renderState(); }});
+  window.checkoutUX = Object.freeze({normalizePhone, validatePhone, getRequestId, begin, saved, uncertain, activate() { ready = true; renderState(); }});
   renderState();
   updateSticky();
 })();

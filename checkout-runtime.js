@@ -47,7 +47,7 @@
     } catch {}
   }
 
-  async function submitOrder(fields) {
+  async function submitOrder(fields, requestId) {
     if (!isLive) {
       await new Promise(resolve => setTimeout(resolve, 350));
       return {success: true};
@@ -56,6 +56,7 @@
     for (const name of ["name", "phone", "address", "landmark"]) {
       body.append(name, String(fields[name] || ""));
     }
+    if (requestId) body.append("orderId", String(requestId));
     const response = await fetch(config.sheetURL, {method: "POST", body});
     if (!response.ok) throw new Error("Order submission failed");
     const result = await response.json();
