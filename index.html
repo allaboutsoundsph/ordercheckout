@@ -1831,7 +1831,8 @@ if (!name || !landmark) {
 
 if (!window.checkoutUX.begin()) return;
 try {
-  const orderFields = {name,phone,address,landmark};\n  const requestId = window.checkoutUX.getRequestId(orderFields);\n  await checkoutRuntime.submitOrder(orderFields, requestId);
+  const orderFields = {name,phone,address,landmark};
+  const requestId = window.checkoutUX.getRequestId(orderFields);\n  await checkoutRuntime.submitOrder(orderFields, requestId);
 } catch (error) {
   window.checkoutUX.uncertain();
   return;
