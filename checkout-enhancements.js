@@ -36,9 +36,21 @@
     } catch {}
   }
   const requestKey = "aas-checkout-request-v1-live";
+  function fingerprintFields(fields) {
+    const value = JSON.stringify(fields);
+    let a = 0x811c9dc5;
+    let b = 0x9e3779b9;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      a = Math.imul(a ^ code, 0x01000193);
+      b = Math.imul(b ^ code, 0x85ebca6b);
+    }
+    return (a >>> 0).toString(16).padStart(8, "0") +
+      (b >>> 0).toString(16).padStart(8, "0") + "-" + value.length;
+  }
   function getRequestId(fields) {
     if (!runtime.isLive) return "";
-    const fingerprint = JSON.stringify(fields);
+    const fingerprint = fingerprintFields(fields);
     try {
       const stored = JSON.parse(sessionStorage.getItem(requestKey) || "null");
       if (stored && stored.fingerprint === fingerprint && stored.id) return stored.id;
@@ -160,6 +172,7 @@
   function saved(message) {
     busy = false;
     setState("saved");
+    clearRequestId();
     renderState();
     confirmationMessage = message;
     details.value = message;
