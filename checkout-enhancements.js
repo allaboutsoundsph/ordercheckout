@@ -192,7 +192,7 @@
   closeConfirmation.addEventListener("click", closeSavedDialog);
   reset.addEventListener("click", () => {
     if (busy) return;
-    if (state !== "saved" && !window.confirm("Retry this order? The same order reference will be reused, so the system can recognize an order that was already saved and avoid adding it twice.")) return;
+    if (state !== "saved" && !window.confirm(runtime.isLive ? "Retry this order? The same order reference will be reused, so the system can recognize an order that was already saved and avoid adding it twice." : "Have you confirmed with All About Sounds PH that your previous order was not saved? Only retry if it was not saved.")) return;
     setState("");
     renderState();
     btn.focus();
