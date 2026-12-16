@@ -18,7 +18,7 @@ function doPost(e) {
     const landmark = String(data.landmark || "").trim();
     const orderId = String(data.orderId || "").trim();
 
-    if (!name || !/^(09\\d{9}|\\+639\\d{9})$/.test(phone) || !address || !landmark) {
+    if (!name || !/^(09\d{9}|\+639\d{9})$/.test(phone) || !address || !landmark) {
       throw new Error("Invalid order");
     }
     if (orderId && !/^[A-Za-z0-9-]{8,100}$/.test(orderId)) {
